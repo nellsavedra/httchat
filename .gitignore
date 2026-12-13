@@ -1,0 +1,10 @@
+/bin/
+node_modules/
+/server/httchat.json
+.env
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+CLAUDE.local.md
+/dist/

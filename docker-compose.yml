@@ -1,0 +1,46 @@
+# The server, behind a reverse proxy that does HTTPS. It needs ADMIN_EMAIL, EMAIL_FROM,
+# RESEND_API_KEY and PROXY_IP: set them in the environment, never here.
+# HTTCHAT_VERSION picks the release, such as 0.2.0; without it, the latest one.
+services:
+  server:
+    image: ghcr.io/nellsavedra/httchat:${HTTCHAT_VERSION:-latest}
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Straight to the proxy: with another one in between, the address of each client
+    # would be lost, and all of them would share the same limits.
+    ports:
+      - "4488:4488"
+    environment:
+      RESEND_API_KEY: ${RESEND_API_KEY:?}
+    configs:
+      - source: httchat
+        target: /app/httchat.json
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "bun", "-e", "process.exit((await fetch('http://127.0.0.1:4488/v1/health')).ok ? 0 : 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+configs:
+  httchat:
+    content: |
+      {
+        "host": "0.0.0.0",
+        "port": 4488,
+        "db": "/data/httchat.db",
+        "admin_email": "${ADMIN_EMAIL:?}",
+        "email_from": "${EMAIL_FROM:?}",
+        "trusted_proxies": ["${PROXY_IP:?}"]
+      }
+
+volumes:
+  data:

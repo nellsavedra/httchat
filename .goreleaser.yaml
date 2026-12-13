@@ -1,0 +1,53 @@
+# Builds the client for each system, publishes it in a GitHub release and updates
+# the Homebrew tap. It runs in GitHub Actions for each version tag: see
+# .github/workflows/release.yml. To try it without publishing anything:
+#   goreleaser release --snapshot --clean
+version: 2
+
+project_name: httchat
+
+builds:
+  - main: ./cmd/httchat
+    binary: httchat
+    env: [CGO_ENABLED=0]
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Version }}"]
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+
+homebrew_casks:
+  - name: httchat
+    homepage: https://github.com/nellsavedra/httchat
+    description: IRC-like terminal chat over HTTP
+    skip_upload: auto # not for versions such as v1.0.0-rc1
+    repository:
+      owner: nellsavedra
+      name: homebrew-tap
+      # A deploy key that can only write to the tap, kept as a secret of this repository.
+      git:
+        url: git@github.com:nellsavedra/homebrew-tap.git
+        private_key: "{{ .Env.TAP_DEPLOY_KEY }}"
+    commit_author:
+      name: httchat releases
+      email: 5817663+nellsavedra@users.noreply.github.com
+    commit_msg_template: httchat {{ .Tag }}
+    hooks:
+      post:
+        # The binary is not signed by Apple, which costs a yearly fee. Without this,
+        # macOS says that it is damaged and does not open it.
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/httchat"]
+          end
