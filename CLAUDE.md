@@ -8,8 +8,8 @@ The full design is in @docs/design.md. Read it before writing code.
 
 ## Status
 
-- **Now:** steps 1, 2 and 3 of 4 finished on 2026-12-10 (login, public and private channels, encrypted private conversations, moderation, unread messages). The server is in production, with login codes by email (step 4).
-- **Next:** the rest of step 4 of 4 (making this repository public, a client that others can install with Homebrew, and a test with a second person).
+- **Now:** steps 1, 2 and 3 of 4 finished on 2026-12-10 (login, public and private channels, encrypted private conversations, moderation, unread messages). Step 4: the server is in production with login codes by email, and since 2026-12-13 this repository is public, with release v0.1.0 (`brew install nellsavedra/tap/httchat`) running in production.
+- **Next:** the last part of step 4 of 4: a test with a second person.
 
 Update this section after finishing each step.
 
